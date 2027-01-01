@@ -29,7 +29,8 @@ jobs:
           path: state.json
           key: state-${{ github.run_id }}
           restore-keys: state-
-      - run: python app.py --watch
+      - run: python sync.py
+      - run: TELEGRAM_TOKEN= python app.py --watch
       - uses: actions/cache/save@v4
         if: always() && hashFiles('state.json') != ''
         with:

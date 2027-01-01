@@ -3,3 +3,5 @@ requests
 requests-toolbelt
 rich
 python-dotenv
+
+beautifulsoup4
