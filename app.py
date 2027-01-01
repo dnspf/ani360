@@ -29,7 +29,7 @@ def get_json(url):
 
 def download(url, folder):
     opts = {"outtmpl": f"{folder}/%(id)s.%(ext)s", "noplaylist": True,
-            "format": "bv*[height<=1080]+ba/b", "format_sort": ["vcodec:h264", "acodec:aac"],
+            "format": "bv*[height<=1080]+ba/b", "format_sort": ["res", "vcodec:h264", "acodec:aac"],
             "merge_output_format": "mp4", "writethumbnail": True,
             "postprocessors": [{"key": "FFmpegThumbnailsConvertor", "format": "jpg", "when": "before_dl"}]}
     if os.getenv("YT_COOKIES"):
@@ -79,6 +79,10 @@ def transfer(url, acc, done=None):
             done(link, thumb)
 
 def safe(e):  # متن خطاهای شبکه توکن دارد
+    if isinstance(e, requests.HTTPError) and e.response is not None:
+        url = e.response.url
+        step = url.split("/")[5] if url.startswith(API) else "other"
+        return f"HTTP {e.response.status_code} ({step})"
     return type(e).__name__ if isinstance(e, requests.RequestException) else str(e)[:300]
 
 def watch():
