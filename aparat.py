@@ -51,7 +51,7 @@ def upload(acc, info, video):
 
     def check(r, step):
         if not r.ok:
-            raise RuntimeError(f"{step}: HTTP {r.status_code}")
+            raise RuntimeError(f"{step}: HTTP {r.status_code} {r.text[:250]}")
         return r
 
     name, base = str(uuid.uuid4()), cfg["base"]
@@ -85,7 +85,7 @@ def upload(acc, info, video):
 
     tags = ["انیمه", "انیمیشن", "کارتون"]
     body = {**cfg["body"],
-            "video_pass": True,
+            "video_pass": json.loads(os.getenv("VIDEO_PASS") or "1"),
             "category": str(acc.get("category") or cfg["body"]["category"]),
             "title": info["title"][:100], "descr": (info.get("description") or "")[:2000],
             "tags": cfg["sep"].join(tags), "duration": int(info.get("duration") or 0),
