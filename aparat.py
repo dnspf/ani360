@@ -57,6 +57,7 @@ def upload(acc, info, video):
             if not r.json().get("success"):
                 raise RuntimeError(f"upload: تکه {i} رد شد")
             bar.update(task, advance=len(data))
+            print(f"تکه {i + 1}/{parts} آپلود شد", flush=True)
     check(requests.post(f"{base}/chunksdone", headers=up, timeout=300,
           files={k: (None, v) for k, v in common.items()}), "chunksdone")
 
