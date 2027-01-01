@@ -61,10 +61,7 @@ def upload(acc, info, video):
     check(requests.post(f"{base}/chunksdone", headers=up, timeout=300,
           files={k: (None, v) for k, v in common.items()}), "chunksdone")
 
-    fixed = [t for t in (os.getenv("TAGS") or "انیمیشن,کارتون,کودک").split(",") if t]
-    extra = [t.replace(cfg["sep"], " ") for t in (info.get("tags") or [])[:3]]
-    tags = list(dict.fromkeys(fixed + extra))[:6]
-    tags += [t for t in ("انیمیشن", "کارتون", "کودک") if t not in tags][:max(0, 3 - len(tags))]
+    tags = ["انیمه", "انیمیشن", "کارتون"]
     body = {**cfg["body"],
             "category": str(acc.get("category") or cfg["body"]["category"]),
             "title": info["title"][:100], "descr": (info.get("description") or "")[:2000],
