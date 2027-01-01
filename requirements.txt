@@ -1,0 +1,5 @@
+yt-dlp[default]
+requests
+requests-toolbelt
+rich
+python-dotenv
