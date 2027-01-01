@@ -31,7 +31,7 @@ def set_thumbnail(web, vid, info):
             input=src.content, capture_output=True, check=True, timeout=60).stdout
         image = "data:image/jpeg;base64," + base64.b64encode(jpg).decode()
         for attempt in range(3):
-            r = web.post(f"{API}/video/mainpic_upload/videohash/{vid}",
+            r = web.post(f"https://www.aparat.com/api/fa/v1/video/video/mainpic_upload/videohash/{vid}",
                          json={"image": image}, timeout=120)
             if r.ok:
                 print("تامبنیل ارسال شد", flush=True)
