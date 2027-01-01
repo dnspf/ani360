@@ -1,0 +1,26 @@
+{
+ "headers": {
+  "currenturl": "https://www.aparat.com/reactupload",
+  "domain": "aparat",
+  "isnext": "true",
+  "isredesign": "true",
+  "jsontype": "simple",
+  "origin": "https://www.aparat.com",
+  "referer": "https://www.aparat.com/reactupload",
+  "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"
+ },
+ "base": "https://uc1.aparat.com",
+ "chunk": 3000000,
+ "sep": "-",
+ "body": {
+  "video_pass": 0,
+  "watermark": "0",
+  "watermark_bool": false,
+  "category": "18",
+  "comment": "yes",
+  "kids_friendly": false,
+  "subtitle": [],
+  "publish_date": null,
+  "playlistid": []
+ }
+}

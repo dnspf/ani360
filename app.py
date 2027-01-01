@@ -42,32 +42,7 @@ def download(url, folder):
     thumb = next(iter(glob.glob(f"{folder}/*.jpg")), None)
     return info, video, thumb
 
-def upload(acc, info, video):
-    user = acc["user"]
-    pw = hashlib.sha1(hashlib.md5(acc["pass"].encode()).hexdigest().encode()).hexdigest()
-    login = get_json(f"{API}/login/luser/{user}/lpass/{pw}").get("login", {})
-    if not login.get("ltoken"):
-        raise RuntimeError("ورود به آپارات ناموفق بود")
-    form = get_json(f"{API}/uploadform/luser/{user}/ltoken/{login['ltoken']}")["uploadform"]
-    tags = [t.replace("-", " ") for t in (info.get("tags") or [])[:5]]
-    tags += ["ویدیو", "یوتیوب", "آموزش"][:max(0, 3 - len(tags))]
-    with open(video, "rb") as f, Progress(console=con) as bar:
-        enc = MultipartEncoder({
-            "frm-id": str(form["frm-id"]),
-            "data[title]": info["title"][:100],
-            "data[category]": str(acc.get("category", 10)),
-            "data[tags]": "-".join(tags),
-            "data[descr]": (info.get("description") or "")[:2000],
-            "data[comment]": "yes",
-            "video": ("video.mp4", f, "video/mp4")})
-        task = bar.add_task("آپلود", total=enc.len)
-        mon = MultipartEncoderMonitor(enc, lambda m: bar.update(task, completed=m.bytes_read))
-        r = requests.post(form["formAction"], data=mon,
-                          headers={"Content-Type": mon.content_type}, timeout=(60, 1800))
-    res = r.json().get("uploadpost", {})
-    if not res.get("uid"):
-        raise RuntimeError(f"آپارات آپلود را قبول نکرد: {res.get('text') or res.get('type')}")
-    return f"https://www.aparat.com/v/{res['uid']}"
+from aparat import upload
 
 def transfer(url, acc, done=None):
     with tempfile.TemporaryDirectory() as tmp:
@@ -127,9 +102,9 @@ def menu():
     accs = accounts()
     while True:
         t = Table(title="کانال‌های آپارات")
-        t.add_column("#"); t.add_column("نام"); t.add_column("کاربر")
+        t.add_column("#"); t.add_column("نام")
         for i, a in enumerate(accs, 1):
-            t.add_row(str(i), a.get("name", a["user"]), a["user"])
+            t.add_row(str(i), a.get("name", "-"))
         con.print(t)
         n = IntPrompt.ask("شماره کانال (0 = خروج)", choices=[str(i) for i in range(len(accs) + 1)])
         if n == 0:

@@ -16,6 +16,8 @@ jobs:
       BALE_TOKEN: ${{ secrets.BALE_TOKEN }}
       BALE_CHAT_ID: ${{ secrets.BALE_CHAT_ID }}
       YT_COOKIES: ${{ secrets.YT_COOKIES }}
+      TAGS: ${{ secrets.TAGS }}
+      TAGS: ${{ secrets.TAGS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

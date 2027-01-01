@@ -3,3 +3,17 @@
 state.json
 cookies.txt
 __pycache__/
+diag.py
+har.py
+har.py
+har2.py
+har3.py
+*.har
+cookie.txt
+accounts.json
+setup.py
+har3.py
+*.har
+cookie.txt
+accounts.json
+setup.py
