@@ -1,4 +1,4 @@
-import json, math, os, uuid
+import base64, json, math, os, subprocess, time, uuid
 import requests
 from rich.console import Console
 from rich.progress import Progress
@@ -18,6 +18,28 @@ def cookie_header(raw):
     if not pairs:
         raise RuntimeError("کوکی آپارات نامعتبر است")
     return "; ".join(f"{k}={v}" for k, v in pairs.items())
+
+def set_thumbnail(web, vid, info):
+    """تامبنیل باکیفیت یوتیوب را روی ویدیوی آپارات می‌گذارد"""
+    try:
+        src = requests.get(info["thumbnail"], timeout=60)
+        src.raise_for_status()
+        jpg = subprocess.run(
+            ["ffmpeg", "-loglevel", "error", "-i", "pipe:0", "-vf",
+             "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2",
+             "-frames:v", "1", "-q:v", "2", "-f", "mjpeg", "pipe:1"],
+            input=src.content, capture_output=True, check=True, timeout=60).stdout
+        image = "data:image/jpeg;base64," + base64.b64encode(jpg).decode()
+        for attempt in range(3):
+            r = web.post(f"{API}/video/mainpic_upload/videohash/{vid}",
+                         json={"image": image}, timeout=120)
+            if r.ok:
+                print("تامبنیل ارسال شد", flush=True)
+                return
+            time.sleep(20)
+        print(f"تامبنیل ثبت نشد: HTTP {r.status_code}", flush=True)
+    except Exception as e:
+        print(f"تامبنیل ثبت نشد: {type(e).__name__}", flush=True)
 
 def upload(acc, info, video):
     cfg = json.load(open("aparat.json", encoding="utf-8"))
@@ -63,12 +85,15 @@ def upload(acc, info, video):
 
     tags = ["انیمه", "انیمیشن", "کارتون"]
     body = {**cfg["body"],
+            "video_pass": True,
             "category": str(acc.get("category") or cfg["body"]["category"]),
             "title": info["title"][:100], "descr": (info.get("description") or "")[:2000],
             "tags": cfg["sep"].join(tags), "duration": int(info.get("duration") or 0),
             "thumbnail": None, "upload_base_url": base, "uploadId": uid, "video": name}
     r = check(web.post(f"{API}/upload/uploadId/{uid}", json=body, timeout=120), "publish")
     try:
-        return f"https://www.aparat.com/v/{r.json()['data']['uid']}"
+        vid = r.json()["data"]["uid"]
     except (ValueError, KeyError, TypeError):
         raise RuntimeError("publish: آپارات ویدیو را ثبت نکرد")
+    set_thumbnail(web, vid, info)
+    return f"https://www.aparat.com/v/{vid}"
