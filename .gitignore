@@ -17,3 +17,11 @@ har3.py
 cookie.txt
 accounts.json
 setup.py
+
+accounts.json
+*.har
+cookies.txt
+.env
+.venv/
+__pycache__/
+state.json

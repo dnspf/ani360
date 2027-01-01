@@ -5,11 +5,25 @@ from rich.progress import Progress
 
 API = "https://www.aparat.com/api/fa/v1/video/upload"
 
+def cookie_header(raw):
+    """کوکی Netscape یا رشته‌ی a=1; b=2 را به مقدار هدر تبدیل می‌کند"""
+    raw = raw.strip()
+    if "\t" not in raw:
+        return raw.removeprefix("Cookie:").strip()
+    pairs = {}
+    for line in raw.splitlines():
+        f = line.removeprefix("#HttpOnly_").split("\t")
+        if len(f) == 7 and f[0].lstrip(".").endswith("aparat.com"):
+            pairs[f[5]] = f[6].strip()
+    if not pairs:
+        raise RuntimeError("کوکی آپارات نامعتبر است")
+    return "; ".join(f"{k}={v}" for k, v in pairs.items())
+
 def upload(acc, info, video):
     cfg = json.load(open("aparat.json", encoding="utf-8"))
     web = requests.Session()
     web.headers.update(cfg["headers"])
-    web.headers["cookie"] = acc["cookie"]
+    web.headers["cookie"] = cookie_header(acc["cookie"])
     if acc.get("authorization"):
         web.headers["authorization"] = acc["authorization"]
 
